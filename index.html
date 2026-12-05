@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Branded workwear cost calculator (UK, ex VAT)</title>
+<meta name="description" content="Free calculator for the cost of branded workwear: garments, embroidered or printed logos, volume discounts and delivery. Based on published Bolt Uniforms pricing.">
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;color:#1b1b1b}
+table{border-collapse:collapse;width:100%}th,td{padding:.4rem;border-bottom:1px solid #ddd;text-align:left}
+input,select{font:inherit;padding:.25rem;max-width:10.5rem}td input:first-child{max-width:9rem}input[type=number]{width:6rem}
+button{font:inherit;padding:.4rem .8rem;margin:.5rem .5rem .5rem 0}
+.total{font-size:1.3rem;font-weight:600}.note{color:#555;font-size:.9rem}
+</style>
+</head>
+<body>
+<h1>Branded workwear cost calculator</h1>
+<p>Enter each garment, its unit price and quantity, then choose the logos. The tool applies the same volume discounts, logo prices and delivery rule as the published <a href="https://www.boltuniforms.co.uk/pages/pricing">Bolt Uniforms pricing page</a>. All figures are in GBP and exclude VAT.</p>
+<table id="t"><thead><tr><th>Garment</th><th>Unit price £</th><th>Qty</th><th>Logo 1</th><th>Logo 2</th></tr></thead><tbody></tbody></table>
+<button id="add">Add garment</button>
+<h2>Estimate</h2>
+<div id="out" aria-live="polite"></div>
+<p class="note">Estimates only. Garment prices vary by product, so type in the price from the product page. Bundles are fixed price and not covered here: see <a href="https://www.boltuniforms.co.uk/collections/workwear-bundles">workwear bundles for teams</a>. Pricing figures last checked 1 December 2026.</p>
+<script src="pricing.js"></script>
+<script>
+const logoOpts='<option value="">None</option>'+['embroidered','printed'].map(m=>['small','medium','large'].map(s=>`<option value="${m}|${s}">${m} ${s}</option>`).join('')).join('');
+const tb=document.querySelector('#t tbody');
+function row(n,p,q,l1){const tr=document.createElement('tr');
+tr.innerHTML=`<td><input value="${n}"></td><td><input type="number" min="0" step="0.01" value="${p}"></td><td><input type="number" min="0" step="1" value="${q}"></td><td><select>${logoOpts}</select></td><td><select>${logoOpts}</select></td>`;
+tr.querySelectorAll('select')[0].value=l1||'';tr.addEventListener('input',calc);tb.appendChild(tr);}
+function calc(){const lines=[...tb.rows].map(r=>{const i=r.querySelectorAll('input'),s=r.querySelectorAll('select');
+const logos=[...s].map(x=>x.value).filter(Boolean).map(v=>{const [method,size]=v.split('|');return {method,size};});
+return {name:i[0].value,unitPrice:parseFloat(i[1].value)||0,qty:parseInt(i[2].value)||0,logos};});
+const q=quote(lines);
+document.getElementById('out').innerHTML=`<p>Garments (after volume discount): £${q.garments.toFixed(2)}<br>Logos: £${q.logos.toFixed(2)}<br>Delivery: £${q.delivery.toFixed(2)}${q.delivery===0&&q.total>0?' (free over £150)':''}</p><p class="total">Total £${q.total.toFixed(2)} ex VAT${q.items?` &middot; £${q.perItem.toFixed(2)} per item`:''}</p>`;}
+document.getElementById('add').onclick=()=>{row('',0,0);calc();};
+row('Polo shirt',10,10,'embroidered|small');calc();
+</script>
+</body>
+</html>
